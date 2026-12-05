@@ -1,0 +1,152 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 3cc00676..6a74793c 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -90,7 +90,7 @@ option(NS3_VERBOSE "Print additional build system messages" OFF)
+ option(NS3_VISUALIZER "Build visualizer module" ON)
+ option(NS3_WARNINGS "Enable compiler warnings" ON)
+ option(NS3_WARNINGS_AS_ERRORS
+-       "Treat warnings as errors. Requires NS3_WARNINGS=ON" ON
++       "Treat warnings as errors. Requires NS3_WARNINGS=ON" OFF
+ )
+ 
+ # Options that either select which modules will get built or disable modules
+diff --git a/scratch/orange-rf-channel-reconfiguration.cc b/scratch/orange-rf-channel-reconfiguration.cc
+index e7b5c90e..882cbc4f 100644
+--- a/scratch/orange-rf-channel-reconfiguration.cc
++++ b/scratch/orange-rf-channel-reconfiguration.cc
+@@ -331,26 +331,23 @@ main(int argc, char* argv[])
+     // Parse the command line
+     cmd.Parse(argc, argv);
+ 
+-
+     StringValue stringValue;
+     BooleanValue booleanValue;
+     DoubleValue doubleValue;
+ 
+-
+     GlobalValue::GetValueByName("e2nrEnabled", booleanValue);
+     bool e2nrEnabled = booleanValue.Get();
+-    GlobalValue::GetValueByName("e2TermIp", stringValue);
+-    std::string e2TermIp = stringValue.Get();
+ 
+-
+-    e2nrEnabled = enableE2FileLogging;
++    GlobalValue::GetValueByName("e2TermIp", stringValue);
++    std::string e2TermIp_string = stringValue.Get();
+ 
+     Config::SetDefault("ns3::NrGnbNetDevice::KPM_E2functionID",
+                        DoubleValue(g_e2_func_id));
+     Config::SetDefault("ns3::NrGnbNetDevice::RC_E2functionID",
+                        DoubleValue(g_rc_e2_func_id));
+ 
+-    Config::SetDefault("ns3::NrHelper::E2TermIp", StringValue(e2TermIp));
++    Config::SetDefault("ns3::NrHelper::E2TermIp", StringValue(e2TermIp_string));
++    Config::SetDefault("ns3::NrHelper::E2ModeNr", BooleanValue(e2nrEnabled));
+     Config::SetDefault("ns3::NrHelper::E2ModeNr", BooleanValue(e2nrEnabled));
+ 
+     /*
+diff --git a/src/core/model/config.h b/src/core/model/config.h
+index acd3e37b..27f17069 100644
+--- a/src/core/model/config.h
++++ b/src/core/model/config.h
+@@ -19,6 +19,9 @@
+ #ifndef CONFIG_H
+ #define CONFIG_H
+ 
++#include <string.h>
++#include <assert.h>
++
+ #include "ptr.h"
+ 
+ #include <string>
+diff --git a/src/lte/model/epc-x2.cc b/src/lte/model/epc-x2.cc
+index 6dc3da8a..09098c30 100644
+--- a/src/lte/model/epc-x2.cc
++++ b/src/lte/model/epc-x2.cc
+@@ -1348,12 +1348,6 @@ EpcX2::DoSendMcHandoverRequest(EpcX2SapProvider::SecondaryHandoverParams params)
+ 
+   NS_LOG_LOGIC ("oldCellId = " << params.oldCellId);
+   NS_LOG_LOGIC ("imsi = " << params.imsi);
+-  for (const auto& entry : m_x2InterfaceSockets)
+-{
+-    NS_LOG_UNCOND ("Registered Cell ID: " << entry.first);
+-}
+-
+-
+     NS_ASSERT_MSG(m_x2InterfaceSockets.find(params.oldCellId) != m_x2InterfaceSockets.end(),
+                   "Missing infos for oldCellId = " << params.oldCellId);
+     Ptr<X2IfaceInfo> socketInfo = m_x2InterfaceSockets[params.oldCellId];
+diff --git a/src/lte/model/lte-enb-rrc.cc b/src/lte/model/lte-enb-rrc.cc
+index 4ee8c4bb..86d45bd6 100644
+--- a/src/lte/model/lte-enb-rrc.cc
++++ b/src/lte/model/lte-enb-rrc.cc
+@@ -3839,9 +3839,8 @@ LteEnbRrc::TttBasedHandover(std::map<uint64_t, CellSinrMap>::iterator imsiIter,
+         params.imsi = imsi;
+         params.targetCellId = maxSinrCellId;
+         params.oldCellId = m_lastMmWaveCell[imsi];
+-        m_x2SapProvider->SendMcHandoverRequest(params);
+-
+         m_mmWaveCellSetupCompleted[imsi] = false;
++        m_x2SapProvider->SendMcHandoverRequest(params);
+       }
+     }
+     else
+@@ -4043,9 +4042,8 @@ LteEnbRrc::PerformHandover(uint64_t imsi)
+           params.imsi = imsi;
+           params.targetCellId = handoverInfo.targetCellId;
+           params.oldCellId = m_lastMmWaveCell[imsi];
+-          m_x2SapProvider->SendMcHandoverRequest (params);
+-
+           m_mmWaveCellSetupCompleted[imsi] = false;
++          m_x2SapProvider->SendMcHandoverRequest (params);
+         }
+       else
+         {
+@@ -4405,7 +4403,7 @@ LteEnbRrc::TriggerUeAssociationUpdate()
+     }
+   }
+ 
+-  //Simulator::Schedule(MicroSeconds(m_crtPeriod), &LteEnbRrc::TriggerUeAssociationUpdate, this);  //Add flag 
++  Simulator::Schedule(MicroSeconds(m_crtPeriod), &LteEnbRrc::TriggerUeAssociationUpdate, this);
+ }
+ 
+ void
+@@ -4612,6 +4610,7 @@ LteEnbRrc::DoRecvMcHandoverRequest(EpcX2SapUser::SecondaryHandoverParams params)
+   // retrieve RNTI
+   uint16_t rnti = GetRntiFromImsi(params.imsi);
+   NS_LOG_LOGIC("Rnti " << rnti);
++  m_handoverStartTrace(params.imsi, params.oldCellId, rnti, params.targetCellId);
+   SendHandoverRequest(rnti, params.targetCellId);
+ }
+ 
+@@ -4949,8 +4948,10 @@ LteEnbRrc::DoRecvSecondaryCellHandoverCompleted (EpcX2SapUser::SecondaryHandover
+   NS_LOG_LOGIC ("Recv X2 message: SECONDARY CELL HANDOVER COMPLETED");
+ 
+   // get the RNTI from IMSI
+-  Ptr<UeManager> ueMan = GetUeManager(GetRntiFromImsi(params.imsi));
++  uint16_t rnti = GetRntiFromImsi(params.imsi);
++  Ptr<UeManager> ueMan = GetUeManager(rnti);
+   ueMan->RecvSecondaryCellHandoverCompleted(params);
++  m_handoverEndOkTrace(params.imsi, params.cellId, rnti);
+ }
+ 
+ void
+diff --git a/src/lte/model/lte-ue-rrc.cc b/src/lte/model/lte-ue-rrc.cc
+index 7af2ed34..88e7f353 100644
+--- a/src/lte/model/lte-ue-rrc.cc
++++ b/src/lte/model/lte-ue-rrc.cc
+@@ -1185,6 +1185,13 @@ LteUeRrc::DoRecvRrcConnectionReconfiguration(LteRrcSap::RrcConnectionReconfigura
+                 << msg.haveNonCriticalExtension);
+     switch (m_state)
+     {
++    case CONNECTED_HANDOVER:
++        NS_LOG_WARN("Ignoring RrcConnectionReconfiguration while handover is ongoing"
++                    << " IMSI " << m_imsi << " RNTI " << m_rnti
++                    << " CellId " << m_cellId
++                    << " mobilityControlInfo " << msg.haveMobilityControlInfo);
++        break;
++
+     case CONNECTED_NORMALLY:
+         if (msg.haveMobilityControlInfo)
+         {

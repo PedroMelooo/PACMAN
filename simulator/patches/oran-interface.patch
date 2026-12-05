@@ -1,0 +1,39 @@
+diff --git a/model/kpm-indication.cc b/model/kpm-indication.cc
+index 11ceb08..bcae337 100644
+--- a/model/kpm-indication.cc
++++ b/model/kpm-indication.cc
+@@ -27,6 +27,8 @@
+  *       Abdelrhman Soliman <abdelrhman.soliman.ext@orange.com>
+  */
+ 
++#include <string.h>
++#include <assert.h>
+ #include <ns3/kpm-indication.h>
+ // #include "kpm-indication.h"
+ 
+diff --git a/model/kpm-indication.h b/model/kpm-indication.h
+index 9924c45..c17ee05 100644
+--- a/model/kpm-indication.h
++++ b/model/kpm-indication.h
+@@ -30,6 +30,8 @@
+ #ifndef KPM_INDICATION_H
+ #define KPM_INDICATION_H
+ 
++#include <string.h>
++#include <assert.h>
+ #include <thread>
+ #include "ns3/object.h"
+ #include <set>
+diff --git a/model/oran-interface.cc b/model/oran-interface.cc
+index 5facd04..9edd418 100644
+--- a/model/oran-interface.cc
++++ b/model/oran-interface.cc
+@@ -22,6 +22,8 @@
+  *         Michele Polese <michele.polese@gmail.com>
+  */
+ 
++#include <string.h>
++#include <assert.h>
+ #include <ns3/oran-interface.h>
+ #include <ns3/asn1c-types.h>
+ #include <ns3/log.h>

@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this software or reproduction artifact, please cite the PACMAN paper."
+title: "PACMAN: Predictive Conflict Mitigation Mechanism for Dynamic O-RAN Scenarios"
+type: software
+authors:
+  - family-names: Costa
+    given-names: Pedro
+    affiliation: Federal University of Para (UFPA)
+  - family-names: Silva
+    given-names: Elioth
+    affiliation: Federal University of Para (UFPA)
+  - family-names: Bastos
+    given-names: Lucas
+    affiliation: Federal University of South and Southeast of Para (UNIFESSPA)
+  - family-names: da Costa
+    given-names: Joahannes B. D.
+    affiliation: Universidade de Sao Paulo (USP)
+  - family-names: Santos
+    given-names: Joao F.
+    affiliation: Commonwealth Cyber Initiative, Virginia Tech
+  - family-names: Rosario
+    given-names: Denis
+    affiliation: Federal University of Para (UFPA)
+  - family-names: Cerqueira
+    given-names: Eduardo
+    affiliation: Federal University of Para (UFPA)
+repository-code: "https://github.com/PedroMelooo/PACMAN"
+license: MIT
+keywords:
+  - O-RAN
+  - xApps
+  - Conflict Mitigation
+  - Deep Reinforcement Learning
+  - PPO

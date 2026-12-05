@@ -1,0 +1,29 @@
+{
+  "ns-O-RAN-flexric": {
+    "url": "https://github.com/Orange-OpenSource/ns-O-RAN-flexric.git",
+    "commit": "4930827e126ddf5487d7e85326f5000d33db0eb1"
+  },
+  "mmwave-LENA-oran": {
+    "url": "https://github.com/MinaYonan123/mmwave-LENA-oran.git",
+    "commit": "0ae720c977ee3dac61e3d2fde7843cb482ba44f4",
+    "patch": "mmwave-LENA-oran.patch"
+  },
+  "e2sim-kpmv3": {
+    "url": "https://github.com/MinaYonan123/e2sim-kpmv3.git",
+    "commit": "acf4f6b2baa8c645af566ea210146abd97de1f48"
+  },
+  "oran-interface": {
+    "url": "https://github.com/MinaYonan123/oran-interface",
+    "commit": "0eedb5ff8e3597e88356b0af005ad144344c6f38",
+    "patch": "oran-interface.patch"
+  },
+  "ns3-oran-lena-nr": {
+    "url": "https://github.com/MinaYonan123/ns3-oran-lena-nr.git",
+    "commit": "09a044894e8aa1025cca2e2984ad2431bdcd6c40"
+  },
+  "flexric": {
+    "url": "https://gitlab.eurecom.fr/mosaic5g/flexric.git",
+    "commit": "307e1d0a5c26751c9e5595805b668a4f91d09550",
+    "patch": "flexric.patch"
+  }
+}

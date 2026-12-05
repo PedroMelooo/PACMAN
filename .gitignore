@@ -1,0 +1,13 @@
+# Virtual environments and caches
+.venv/
+venv*/
+__pycache__/
+*.pyc
+*.pyo
+
+# Generated reproduction outputs and simulator builds
+outputs/
+simulator/third_party/
+simulator/.local/
+*.log
+.DS_Store

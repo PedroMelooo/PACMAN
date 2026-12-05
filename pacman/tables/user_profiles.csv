@@ -1,0 +1,4 @@
+profile_name,bitrate_kbps,probability,color
+Low,96,0.60,green
+Medium,5000,0.30,yellow
+High,24000,0.10,red
